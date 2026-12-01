@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computer Vision from Pixels to Detections · UnibucAlgo</title>
+<style>
+:root{color-scheme:dark;--bg:#14171c;--panel:#1b2028;--line:#393f48;--text:#f4f4e9;--muted:#b6bcc6;--lime:#d8fa70;--violet:#c3b3ff;--coral:#ffae91;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#0b0d11;color:var(--text);overflow:hidden}button,select,input{font:inherit}button,select{color:inherit;background:#262c35;border:1px solid #49515d;border-radius:6px;cursor:pointer}button{padding:.45em .75em}button:hover,select:hover{border-color:var(--lime)}button:disabled{opacity:.42;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}a{color:var(--lime);text-underline-offset:.2em}strong{font-weight:680;color:var(--text)}p{margin:0}figure{margin:0}canvas{display:block;width:100%;height:auto}.viewport{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}.shell{position:relative;width:1280px;height:720px;flex:none}.deck{position:absolute;width:1280px;height:720px;transform-origin:top left;background:var(--bg)}.slide{width:100%;height:100%;display:flex;flex-direction:column;position:relative;padding:58px 72px 54px;border-top:4px solid var(--lime);overflow:hidden}.slide[hidden]{display:none}.slide::after{content:"";position:absolute;inset:auto 72px 31px;height:1px;background:var(--line);pointer-events:none}.slide.hero{padding-top:74px;border-top:0}.hero::after{display:none}.slide[data-part="CNN"]{border-top-color:var(--violet)}.slide[data-part="Multimodal"]{border-top-color:var(--coral)}.slide[data-part="Workshop"]{border-top-color:#92dfdb}
+h1,h2,h3{margin:0;letter-spacing:-.043em;font-weight:720;line-height:1.04}h1{font-size:91px}h2{font-size:59px;max-width:1120px}h3{font-size:32px}.lead{font-size:25px;line-height:1.38;color:var(--muted);max-width:940px;margin-top:16px}.eyebrow,.micro,.label{font:600 15px/1.35 var(--mono);letter-spacing:.085em;text-transform:uppercase;color:var(--lime)}.eyebrow{margin-bottom:20px}.label{color:var(--muted)}.violet{color:var(--violet)}.lime{color:var(--lime)}.coral{color:var(--coral)}.hero-grid{display:grid;grid-template-columns: .92fr 1.08fr;gap:40px;height:100%;align-items:center}.hero .lead{max-width:455px;font-size:27px;margin-top:26px}.hero .eyebrow{margin-bottom:26px}.hero .image-frame{transform:rotate(-2deg);box-shadow:16px 22px 0 #0c0e12}.image-frame{border:1px solid #505959;border-radius:9px;overflow:hidden;background:#262c37}.frame-caption{border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 15px;background:#1a1f27;color:var(--muted);font:500 14px/1.2 var(--mono)}.frame-caption span:first-child{color:var(--lime)}.columns{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center;margin-top:32px}.columns.wide-left{grid-template-columns:1.25fr 1fr}.columns.wide-right{grid-template-columns:.83fr 1.17fr}.text-stack{display:grid;gap:21px}.text-stack p{color:var(--muted);font-size:23px;line-height:1.38}.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:29px}.tile{border-top:1px solid #626872;padding-top:16px}.tile h3{margin:13px 0 8px;font-size:27px}.tile p{font-size:19px;color:var(--muted);line-height:1.37}.scene-chip{width:100%;height:125px;border-radius:5px;object-fit:cover}.callout{border-left:3px solid var(--lime);background:#20261f;padding:15px 20px;font-size:22px;line-height:1.4;margin-top:25px}.callout.violet-line{border-color:var(--violet);background:#252236}.callout.coral-line{border-color:var(--coral);background:#292323}.note{font-size:17px;line-height:1.45;color:var(--muted)}.diagram{display:grid;gap:24px;margin-top:26px}.flow{display:flex;align-items:stretch;gap:32px}.flow article{flex:1;position:relative;padding:22px 20px;background:var(--panel);border-top:3px solid var(--violet);min-width:0}.flow article:not(:last-child)::after{content:"›";color:var(--muted);position:absolute;right:-24px;top:50%;transform:translateY(-56%);font-size:40px}.flow h3{font-size:33px;margin-bottom:12px}.flow p{font-size:20px;line-height:1.36;color:var(--muted)}.flow .micro{display:block;margin-bottom:9px;color:var(--violet)}.matrix{display:grid;gap:4px;grid-template-columns:repeat(var(--cols),var(--cell,40px));width:max-content}.cell{display:grid;place-items:center;width:var(--cell,40px);height:var(--cell,40px);background:#26303b;border:1px solid #394550;border-radius:3px;font:600 19px/1 var(--mono);color:var(--text)}.cell.high{background:#a6b0bd;color:#171c22}.cell.window{outline:2px solid var(--violet);outline-offset:-2px}.cell.active{background:var(--lime);color:#18200c;border-color:var(--lime)}.cell.zero{color:#9ba6b7}.cell.blur-value{font-size:14px}.matrix-lab{display:grid;grid-template-columns:auto 24px auto 24px auto;align-items:center;justify-content:space-between;gap:14px}.matrix-lab h3{font:600 15px/1.15 var(--mono);letter-spacing:.035em;text-transform:uppercase;color:var(--muted);margin:0 0 11px}.matrix-lab .symbol{font:500 29px var(--mono);color:var(--violet);padding-top:20px;text-align:center}.lab-surface{padding:27px 30px;background:#1d212b;border:1px solid #474257;border-radius:9px;margin-top:28px}.lab-bottom{display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px;margin-top:21px}.formula{font:500 18px/1.42 var(--mono);color:var(--lime)}.lab-control{display:flex;align-items:center;gap:8px;font-size:17px}.lab-control select{padding:8px}.lab-control button{min-width:42px}.micro-link{display:block;margin-top:18px;font:500 14px/1.4 var(--mono)}.pixel-svg{display:block;width:100%;height:270px;border:1px solid #49535f;border-radius:8px;background:#191e26}.pixel-details{display:grid;gap:19px}.pixel-details .value{color:var(--violet);font:650 34px/1.1 var(--mono);margin:9px 0}.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:30px}.layer{border-top:1px solid #626872;padding-top:17px}.layer h3{font-size:28px}.layer p{color:var(--muted);font-size:20px;line-height:1.36;margin-top:8px}.layer canvas{height:133px;margin-top:13px;border-radius:5px;background:#242a33}.compare{display:grid;grid-template-columns:1fr 1fr;gap:37px;margin-top:32px}.compare section{padding-top:19px;border-top:3px solid var(--violet)}.compare section:last-child{border-color:var(--lime)}.compare canvas{height:160px;margin:17px 0;border:1px solid var(--line);border-radius:8px;background:#1c212a}.compare p{font-size:24px;line-height:1.42;color:var(--muted)}.output{width:100%;border-collapse:collapse;font:500 16px/1.4 var(--mono);font-variant-numeric:tabular-nums}.output th,.output td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}.output th{color:var(--muted);font-weight:500;white-space:nowrap}.output td:first-child{color:var(--lime)}.iou{display:block;width:100%;height:266px;background:#1c222b;border:1px solid var(--line);border-radius:8px}.det-controls{display:grid;gap:17px}.score-line{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--text);font-size:23px;font-weight:620}.score-line output{font:650 30px/1 var(--mono);color:var(--lime)}input[type="range"]{width:100%;accent-color:var(--lime);cursor:pointer}.presets,.mode-buttons{display:flex;flex-wrap:wrap;gap:9px}.presets button,.mode-buttons button{font-size:16px}.mode-buttons [aria-pressed="true"]{border-color:var(--lime);color:var(--lime)}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:3px 0 0}.metrics div{border-top:1px solid var(--line);padding-top:9px}.metrics dt{font:500 14px/1.2 var(--mono);color:var(--muted)}.metrics dd{font:650 29px/1.16 var(--mono);margin:4px 0 0;color:var(--text)}.code-wrap{position:relative;min-width:0}pre{margin:0;border:1px solid var(--line);border-radius:7px;background:#101319;color:#f2efe9;overflow:auto;padding:17px 18px;font:500 16px/1.40 var(--mono);tab-size:4}pre .comment{color:#adb8a4}.code-wrap button{position:absolute;top:9px;right:9px;font-size:13px}.op-list{display:grid;gap:17px;margin:0;padding:0;list-style:none}.op-list li{font-size:21px;line-height:1.33;color:var(--muted)}.op-list b{display:block;color:var(--lime);margin-bottom:3px}.prompts{display:grid;gap:14px}.prompt{padding:16px 18px;border:1px solid #514554;background:#27212d;border-radius:6px;font-size:22px}.prompt.preferred{border-color:var(--coral);color:var(--coral)}.close-list{display:grid;gap:20px;margin-top:31px}.close-list>div{display:grid;grid-template-columns:175px 1fr;align-items:baseline;gap:18px;border-bottom:1px solid var(--line);padding:0 0 15px}.close-list dt{font-size:28px;font-weight:690;color:var(--lime)}.close-list dd{margin:0;font-size:24px;color:var(--muted)}.sources{display:grid;grid-template-columns:1fr 1fr;gap:18px 38px;margin-top:32px}.sources article{border-top:1px solid var(--line);padding-top:13px}.sources a{font-size:23px;font-weight:650}.sources p{font-size:18px;color:var(--muted);margin-top:5px}
+@media print{@page{size:13.3333in 7.5in;margin:0}body{background:var(--bg);overflow:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}.viewport,.shell,.deck{position:static;display:block;width:1280px!important;height:auto!important;overflow:visible;transform:none!important}.slide,.slide[hidden]{display:flex;width:1280px;height:720px;break-after:page}.slide:last-child{break-after:auto}.code-wrap button{display:none!important}}
+</style>
+</head>
+<body>
+<main class="viewport" aria-label="Computer vision lecture"><div class="shell"><div class="deck">
+<section class="slide hero" data-part="Opening" data-time="2 min">
+  <div class="hero-grid">
+    <div><p class="eyebrow">UnibucAlgo · AI course</p><h1>Computer<br>Vision</h1><p class="lead">From pixels to real-time detection with CNNs, YOLO, and OpenCV.</p></div>
+    <figure class="image-frame"><canvas width="720" height="420" data-scene="hero" role="img" aria-label="Illustrated street frame with boxes around a cyclist and a parked car"></canvas><figcaption class="frame-caption"><span>OBJECT DETECTION</span><span>Illustrated frame</span></figcaption></figure>
+  </div>
+</section>
+<section class="slide" data-part="Opening" data-time="3 min" hidden>
+  <h2>What is OpenCV?</h2>
+  <p class="lead">OpenCV is an open-source library for working with images and video.</p>
+  <div class="columns wide-left">
+    <figure class="image-frame"><canvas width="720" height="420" data-scene="plain" role="img" aria-label="An unannotated street frame showing a cyclist and a parked car"></canvas><figcaption class="frame-caption"><span>VIDEO INPUT</span><span>One frame as a pixel array</span></figcaption></figure>
+    <ul class="op-list">
+      <li><b>Read</b>Load an image or capture frames from a camera or video file.</li>
+      <li><b>Process</b>Resize or crop an image, convert it to grayscale, or apply a filter such as blur.</li>
+      <li><b>Display or save</b>Draw shapes and text, then show or write the result.</li>
+    </ul>
+  </div>
+  <p class="callout">In our demo, OpenCV reads and displays the frames. YOLO predicts the boxes and labels.</p>
+</section>
+<section class="slide" data-part="Opening" data-time="2 min" hidden>
+  <h2>One frame, four possible outputs</h2><p class="lead">What should the model return if the goal is to count bicycles?</p>
+  <div class="strip">
+    <div class="tile"><canvas class="scene-chip" width="720" height="420" data-scene="plain" aria-hidden="true"></canvas><h3>Classification</h3><p>Labels for the whole image. <strong>Is a bicycle present?</strong></p></div>
+    <div class="tile"><canvas class="scene-chip" width="720" height="420" data-scene="detect" aria-hidden="true"></canvas><h3>Detection</h3><p>Labels and bounding boxes. <strong>Where is each bicycle?</strong></p></div>
+    <div class="tile"><canvas class="scene-chip" width="720" height="420" data-scene="segment" aria-hidden="true"></canvas><h3>Segmentation</h3><p>A mask of pixels. <strong>Which pixels belong to the bicycle?</strong></p></div>
+    <div class="tile"><canvas class="scene-chip" width="720" height="420" data-scene="track" aria-hidden="true"></canvas><h3>Tracking</h3><p>IDs across frames. <strong>Is this the same bicycle as before?</strong></p></div>
+  </div>
+  <p class="callout">Detection gives a count per frame. Tracking helps count distinct bicycles across a video.</p>
+</section>
+<section class="slide" data-part="CNN" data-time="3 min" hidden>
+  <h2>An image is an array of numbers</h2><p class="lead">An RGB image stores red, green, and blue values at every location.</p>
+  <div class="columns wide-left">
+    <svg class="pixel-svg" viewBox="0 0 620 270" role="img" aria-label="An image crop with a visible pixel grid, one pixel highlighted">
+      <defs><pattern id="grid" width="35" height="35" patternUnits="userSpaceOnUse"><path d="M35 0H0V35" fill="none" stroke="#fff" stroke-opacity=".40" stroke-width="2"/></pattern></defs>
+      <g transform="translate(32 29)"><path d="M0 0H280V210H0Z" fill="#273743"/><path d="M0 140H70v-35h70V70h70V35h70v175H0Z" fill="#b7cb69"/><path d="M0 175H105v-35h70v-35h70V70h35v140H0Z" fill="#758847"/><path d="M0 0h280v210H0Z" fill="url(#grid)"/><rect x="140" y="105" width="35" height="35" fill="none" stroke="#f9f8ee" stroke-width="4"/></g>
+      <path d="M210 152H397" stroke="#d8fa70" stroke-width="3" stroke-dasharray="6 7"/><rect x="397" y="89" width="100" height="100" rx="8" fill="#b7cb69"/><text x="447" y="219" text-anchor="middle" fill="#b6bcc6" font-size="16" font-family="monospace">ONE PIXEL</text>
+    </svg>
+    <div class="pixel-details"><div><p class="label">Sample RGB pixel</p><p class="value">[183, 203, 105]</p><p class="note">Three values at one image location.</p></div><div><p class="label">Example input shape</p><p class="value">360 × 640 × 3</p><p class="note">Height × width × channels.</p></div></div>
+  </div>
+</section>
+<section class="slide" data-part="CNN" data-time="7 min" hidden>
+  <h2>A filter slides across the image</h2><p class="lead">At each position, multiply the 3 × 3 patch by the filter weights and add the nine products.</p>
+  <div class="lab-surface">
+    <div class="matrix-lab">
+      <div><h3>Grayscale input</h3><div id="input-grid" class="matrix" style="--cols:5"></div></div><div class="symbol" aria-hidden="true">×</div>
+      <div><h3>Filter weights</h3><div id="filter-grid" class="matrix" style="--cols:3"></div></div><div class="symbol" aria-hidden="true">›</div>
+      <div><h3 id="output-grid-title">Feature map</h3><div id="output-grid" class="matrix" style="--cols:3" aria-labelledby="output-grid-title"></div></div>
+    </div>
+    <div class="lab-bottom"><output id="formula" class="formula" aria-live="polite"></output><div class="lab-control"><label for="kernel" class="label">Filter</label><select id="kernel"><option value="vertical">Vertical edge</option><option value="horizontal">Horizontal edge</option><option value="blur">Box blur</option></select><button id="patch-prev" type="button" aria-label="Previous filter position">‹</button><button id="patch-next" type="button" aria-label="Next filter position">›</button></div></div>
+  </div>
+  <p class="callout violet-line">Edge kernels emphasize intensity changes. A <strong>box blur</strong> gives all nine pixels equal weight (1/9), averaging their values and softening edges.</p>
+</section>
+<section class="slide" data-part="CNN" data-time="4 min" hidden>
+  <h2>Layers build up visual features</h2><p class="lead">Early layers can respond to local patterns. Deeper layers combine features across more of the image.</p>
+  <div class="layers">
+    <div class="layer"><h3>Edges and textures</h3><canvas width="345" height="132" data-feature="edges" aria-hidden="true"></canvas><p>Small filters respond to local changes in intensity or color.</p></div>
+    <div class="layer"><h3>Shapes and parts</h3><canvas width="345" height="132" data-feature="part" aria-hidden="true"></canvas><p>Later layers can combine patterns into shapes such as wheels.</p></div>
+    <div class="layer"><h3>Features for detection</h3><canvas width="345" height="132" data-feature="object" aria-hidden="true"></canvas><p>The prediction head uses the learned features to estimate boxes and classes.</p></div>
+  </div>
+  <p class="callout violet-line"><strong>Receptive field.</strong> The region of the input that can influence a feature at a particular location.</p>
+</section>
+<section class="slide" data-part="CNN" data-time="4 min" hidden>
+  <h2>How a detector learns its filters</h2><p class="lead">The kernel in the earlier example was hand-picked. A CNN learns its weights from examples.</p>
+  <div class="columns wide-right">
+    <figure class="image-frame"><canvas width="720" height="420" data-scene="truth" role="img" aria-label="Illustrated street frame with ground-truth boxes for a person, two bicycles, and a car"></canvas><figcaption class="frame-caption"><span>TRAINING EXAMPLE</span><span>Human-labeled boxes</span></figcaption></figure>
+    <ol class="op-list"><li><b>1. Predict</b>The model proposes boxes and class scores for a labeled image.</li><li><b>2. Measure the error</b>A loss measures mistakes in class predictions and box placement.</li><li><b>3. Update the weights</b>Backpropagation computes gradients. The optimizer uses them to update filters and the prediction head.</li></ol>
+  </div>
+  <p class="callout violet-line">During inference, the trained model applies its learned weights to a new frame.</p>
+</section>
+<section class="slide" data-part="CNN" data-time="3 min" hidden>
+  <h2>From convolution to attention</h2><p class="lead">Both approaches turn pixels into representations a task head can use.</p>
+  <div class="compare">
+    <section><h3>Convolutional network</h3><canvas width="540" height="160" data-feature="cnn" aria-hidden="true"></canvas><p>Applies shared filters to local neighborhoods. Stacking layers lets information travel farther.</p></section>
+    <section><h3>Vision Transformer</h3><canvas width="540" height="160" data-feature="vit" aria-hidden="true"></canvas><p>Turns image patches into tokens. Self-attention lets patch tokens exchange information.</p></section>
+  </div>
+</section>
+<section class="slide" data-part="YOLO" data-time="5 min" hidden>
+  <h2>How YOLO predicts boxes</h2><p class="lead">A one-stage detector predicts locations and classes in one network pass over the frame.</p>
+  <div class="diagram"><div class="flow" role="group" aria-label="Illustrative YOLO feature and detection pipeline">
+    <article><span class="micro">Backbone</span><h3>Extract features</h3><p>Build feature maps from the input image.</p></article>
+    <article><span class="micro">Neck</span><h3>Combine scales</h3><p>Bring together fine spatial detail and broader context.</p></article>
+    <article><span class="micro">Head</span><h3>Predict detections</h3><p>Estimate box coordinates and class scores from the features.</p></article>
+  </div></div>
+  <p class="callout">A high-resolution feature map helps retain detail for small objects.</p>
+  <p class="note" style="margin-top:14px">This is a common YOLO layout. Details vary by version.</p>
+</section>
+<section class="slide" data-part="YOLO" data-time="4 min" hidden>
+  <h2>What a prediction contains</h2><p class="lead">Each detection gives a box, a class, and a confidence score.</p>
+  <div class="columns wide-left">
+    <figure class="image-frame"><canvas width="720" height="420" data-scene="labeled" role="img" aria-label="Street illustration with sample boxes and confidence scores"></canvas><figcaption class="frame-caption"><span>SAMPLE OUTPUT</span><span>720 × 420 px</span></figcaption></figure>
+    <div><table class="output"><thead><tr><th>Class</th><th>Score</th><th>x₁, y₁, x₂, y₂</th></tr></thead><tbody><tr><td>person</td><td>0.94</td><td>276, 176, 387, 322</td></tr><tr><td>bicycle</td><td>0.87</td><td>253, 263, 414, 374</td></tr><tr><td>car</td><td>0.91</td><td>429, 208, 667, 318</td></tr></tbody></table><p class="note" style="margin-top:16px">The coordinates locate two opposite corners of the box in the original frame.</p></div>
+  </div>
+</section>
+<section class="slide" data-part="YOLO" data-time="4 min" hidden>
+  <h2>Non-maximum suppression (NMS)</h2>
+  <p class="lead">When a detector predicts several boxes for the same object, NMS removes likely duplicates.</p>
+  <div class="columns wide-left">
+    <svg class="iou" viewBox="0 0 620 266" role="img" aria-label="Two bicycle boxes with scores of 0.92 and 0.76 overlap before NMS. Only the box with a score of 0.92 remains afterward.">
+      <g font-size="16" font-family="monospace">
+        <text x="30" y="32" fill="#b6bcc6">BEFORE</text><text x="392" y="32" fill="#b6bcc6">AFTER</text>
+        <rect x="30" y="71" width="190" height="124" rx="4" fill="#d8fa70" fill-opacity=".12" stroke="#d8fa70" stroke-width="3"/>
+        <rect x="57" y="87" width="190" height="124" rx="4" fill="#c3b3ff" fill-opacity=".15" stroke="#c3b3ff" stroke-width="3" stroke-dasharray="7 5"/>
+        <text x="36" y="61" fill="#d8fa70">Bicycle 0.92</text><text x="106" y="238" fill="#c3b3ff">Bicycle 0.76</text>
+        <path d="M282 132h72m-13-12 13 12-13 12" stroke="#b6bcc6" stroke-width="3" fill="none"/>
+        <rect x="392" y="71" width="190" height="124" rx="4" fill="#d8fa70" fill-opacity=".12" stroke="#d8fa70" stroke-width="3"/>
+        <text x="398" y="61" fill="#d8fa70">Bicycle 0.92</text>
+      </g>
+    </svg>
+    <ol class="op-list">
+      <li><b>1. Keep the highest score</b>Start with the highest-confidence box.</li>
+      <li><b>2. Suppress overlapping boxes</b>Drop lower-scoring boxes of the same class if their IoU with the kept box exceeds the threshold.</li>
+      <li><b>3. Repeat</b>Continue with the remaining boxes.</li>
+    </ol>
+  </div>
+  <p class="callout"><strong>IoU = shared area ÷ combined area.</strong> Here the IoU is about 0.60, above the 0.50 threshold, so NMS drops the 0.76 box.</p>
+  <p class="note" style="margin-top:12px">YOLO26 also offers an inference mode that skips the separate NMS step.</p>
+</section>
+<section class="slide" data-part="OpenCV + YOLO" data-time="7 min" hidden>
+  <h2>What changes when the threshold drops?</h2><p class="lead">Predict what the detector will recover and what extra boxes might appear.</p>
+  <div class="columns wide-left">
+    <figure class="image-frame"><canvas id="demo-frame" width="720" height="420" data-scene="demo" role="img" aria-label="Street illustration with threshold-dependent boxes"></canvas><figcaption class="frame-caption"><span>INTERACTIVE EXAMPLE</span><span>Simulated scores</span></figcaption></figure>
+    <div class="det-controls">
+      <label class="score-line" for="threshold">Minimum confidence <output id="threshold-value" for="threshold">0.60</output></label><input id="threshold" type="range" min="0" max="100" value="60" step="1">
+      <div class="presets"><button data-threshold="60">Try 0.60</button><button data-threshold="35">Try 0.35</button><button data-threshold="20">Try 0.20</button></div>
+      <dl class="metrics" aria-live="polite"><div><dt>Correct boxes</dt><dd id="tp">3</dd></div><div><dt>Missed objects</dt><dd id="fn">1</dd></div><div><dt>Extra boxes</dt><dd id="fp">0</dd></div></dl>
+      <p class="note">The labels include two bicycles, one person, and one car. One bicycle is partially hidden by the car.</p>
+    </div>
+  </div>
+</section>
+<section class="slide" data-part="OpenCV + YOLO" data-time="5 min" hidden>
+  <h2>OpenCV reads frames. YOLO predicts.</h2><p class="lead">A Python loop connects the camera or video file to a pretrained detector.</p>
+  <div class="columns wide-left" style="grid-template-columns:1.55fr .85fr;margin-top:24px">
+    <div class="code-wrap"><button id="copy-code" type="button">Copy</button><pre style="font-size:15px;line-height:1.26"><code id="python-code">import cv2
+from ultralytics import YOLO
+
+model = YOLO("yolo26n.pt")
+video = cv2.VideoCapture("street.mp4")
+paused = False
+try:
+    while True:
+        if not paused:
+            ok, frame = video.read()
+            if not ok:
+                break
+            result = model(frame, conf=0.35, verbose=False)[0]
+            cv2.imshow("Detections", result.plot())
+
+        key = cv2.waitKey(0 if paused else 1) &amp; 0xFF
+        if key == ord(" "):
+            paused = not paused
+        elif key == ord("q"):
+            break
+finally:
+    video.release()
+    cv2.destroyAllWindows()</code></pre></div>
+    <ul class="op-list"><li><b>OpenCV</b>Read one frame at a time and display the annotated image.</li><li><b>YOLO</b>Predict boxes, classes, and confidence scores. <code>result.plot()</code> draws them.</li>
+      <li><b><a href="https://docs.ultralytics.com/datasets/detect/coco/" target="_blank" rel="noopener">COCO</a> (Common Objects in Context)</b><code>yolo26n.pt</code> was trained on COCO images with labeled bounding boxes. It can detect 80 classes, including person, bicycle, and car.</li>
+      <li><b>Demo controls</b>Press <strong>Space</strong> to pause or resume and <strong>Q</strong> to quit. Click the Detections window first.</li>
+      <li><b>For a live run</b>Use a local MP4, install <code>opencv-python</code> and <code>ultralytics</code>, and cache the weights ahead of class.</li></ul>
+  </div>
+</section>
+<section class="slide" data-part="Multimodal" data-time="5 min" hidden>
+  <h2>What changes when text becomes an input?</h2><p class="lead">CLIP puts image and text embeddings in a shared space and ranks how well they match.</p>
+  <div class="columns">
+    <figure class="image-frame"><canvas width="720" height="420" data-scene="plain" role="img" aria-label="The same illustrated street frame showing a cyclist riding"></canvas><figcaption class="frame-caption"><span>IMAGE INPUT</span><span>Same street frame</span></figcaption></figure>
+    <div class="prompts"><p class="label coral">Candidate descriptions</p><p class="prompt preferred">“A person riding a bicycle”</p><p class="prompt">“A person walking beside a bicycle”</p><p class="note">Illustrative ranking. A CLIP-style model compares the whole image with each candidate description.</p></div>
+  </div>
+</section>
+<section class="slide" data-part="Recap" data-time="2 min" hidden>
+  <h2>From the frame to the box</h2>
+  <dl class="close-list"><div><dt>CNN</dt><dd>Learns filters that turn local pixel patterns into features.</dd></div><div><dt>YOLO</dt><dd>Uses those features to predict object locations and classes.</dd></div><div><dt>OpenCV</dt><dd>Handles video input and display in the demo.</dd></div><div><dt>Multimodal</dt><dd>Connects visual features to text for tasks such as matching descriptions.</dd></div></dl>
+  <p class="callout">Exit question. Why might the same bicycle appear in one frame’s predictions and disappear in the next?</p>
+</section>
+<section class="slide" data-part="Workshop" data-time="30 min · optional" hidden>
+  <h2>Workshop · The threshold for a bicycle counter</h2><p class="lead">Compare confidence thresholds 0.60 and 0.35. Count correct, missed, and extra bicycle detections at each threshold.</p>
+  <div class="columns wide-left" style="margin-top:22px">
+    <div><table class="output"><thead><tr><th>Frame</th><th>Correct box scores</th><th>Extra box scores</th></tr></thead><tbody><tr><td>Clear</td><td>0.87, 0.72</td><td>0.38</td></tr><tr><td>Partly hidden</td><td>0.87, 0.43</td><td>0.27</td></tr><tr><td>Small</td><td>0.87, 0.31</td><td>0.36</td></tr></tbody></table><p class="note" style="margin-top:13px">Six labeled bicycle instances across the three frames. Box matches are already assigned.</p></div>
+    <div class="text-stack"><p><strong>Precision</strong><br>Correct boxes ÷ all kept boxes.</p><p><strong>Recall</strong><br>Correct boxes ÷ all labeled bicycles.</p></div>
+  </div>
+  <p class="callout">Which threshold would you choose? Explain what a missed or extra detection would cost in your use case.</p>
+</section>
+<section class="slide" data-part="References" data-time="Reference" hidden>
+  <h2>References and demo documentation</h2>
+  <div class="sources">
+    <article><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Conv2d.html" target="_blank" rel="noopener">PyTorch · Conv2d</a><p>Kernel weights, channels, stride, and padding.</p></article>
+    <article><a href="https://arxiv.org/abs/2010.11929" target="_blank" rel="noopener">Dosovitskiy et al. · Vision Transformer</a><p>Image patches as inputs to a transformer.</p></article>
+    <article><a href="https://openaccess.thecvf.com/content_cvpr_2016/html/Redmon_You_Only_Look_CVPR_2016_paper.html" target="_blank" rel="noopener">Redmon et al. · Original YOLO paper</a><p>One-stage object detection.</p></article>
+    <article><a href="https://docs.ultralytics.com/tasks/detect/" target="_blank" rel="noopener">Ultralytics · Object Detection</a><p>Pretrained models and the prediction API.</p></article>
+    <article><a href="https://docs.opencv.org/4.x/dd/d43/tutorial_py_video_display.html" target="_blank" rel="noopener">OpenCV · Getting Started with Videos</a><p>Video capture and display in Python.</p></article>
+    <article><a href="https://openai.com/index/clip/" target="_blank" rel="noopener">OpenAI · CLIP</a><p>Learning a shared representation for images and text.</p></article>
+  </div>
+</section>
+</div></div></main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const slides = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+function fitDeck() {
+  const viewport = document.querySelector('.viewport');
+  const ratio = Math.min(viewport.clientWidth / 1280, viewport.clientHeight / 720);
+  const shell = document.querySelector('.shell');
+  shell.style.width = `${1280 * ratio}px`;
+  shell.style.height = `${720 * ratio}px`;
+  document.querySelector('.deck').style.transform = `scale(${ratio})`;
+}
+function slideFromHash() {
+  const number = Number(location.hash.slice(1));
+  return Number.isInteger(number) ? number - 1 : 0;
+}
+function showSlide(index, writeHash = true) {
+  current = Math.max(0, Math.min(slides.length - 1, index));
+  slides.forEach((slide, i) => { slide.hidden = i !== current; });
+  if (writeHash && location.hash !== `#${current + 1}`) history.replaceState(null, '', `#${current + 1}`);
+}
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (document.fullscreenEnabled) await document.documentElement.requestFullscreen();
+  } catch { /* Fullscreen can be blocked by the browser. */ }
+}
+window.addEventListener('resize', fitDeck);
+window.addEventListener('hashchange', () => showSlide(slideFromHash(), false));
+window.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input,select,textarea')) return;
+  const key = event.key.toLowerCase();
+  if (key === ' ' && event.target.closest('button,a')) return;
+  const actions = {
+    arrowright: () => showSlide(current + 1), pagedown: () => showSlide(current + 1), ' ': () => showSlide(current + (event.shiftKey ? -1 : 1)),
+    arrowleft: () => showSlide(current - 1), pageup: () => showSlide(current - 1), home: () => showSlide(0), end: () => showSlide(slides.length - 1),
+    f: toggleFullscreen,
+  };
+  if (Object.hasOwn(actions, key)) { event.preventDefault(); actions[key](); }
+});
+$('copy-code').addEventListener('click', async () => {
+  const button = $('copy-code');
+  const code = $('python-code');
+  try { await navigator.clipboard.writeText(code.textContent); button.textContent = 'Copied'; }
+  catch {
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    button.textContent = 'Selected';
+  }
+  window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+});
+const pixels = [0,0,0,0,0, 0,0,4,4,4, 0,0,4,4,4, 0,0,4,4,4, 0,0,4,4,4];
+const kernels = {
+  vertical: {weights: [-1,0,1,-1,0,1,-1,0,1], divisor: 1},
+  horizontal: {weights: [-1,-1,-1,0,0,0,1,1,1], divisor: 1},
+  blur: {weights: Array(9).fill(1), divisor: 9},
+};
+let patch = 0;
+function fillMatrix(grid, values, decorate) {
+  grid.replaceChildren(...values.map((value, index) => {
+    const cell = document.createElement('span');
+    cell.className = 'cell';
+    cell.textContent = value;
+    if (value === 0) cell.classList.add('zero');
+    decorate(cell, value, index);
+    return cell;
+  }));
+}
+function calculatePatch(index, weights) {
+  const row = Math.floor(index / 3), col = index % 3;
+  return weights.map((weight, i) => pixels[(row + Math.floor(i / 3)) * 5 + col + i % 3] * weight);
+}
+function renderConvolution() {
+  const {weights, divisor} = kernels[$('kernel').value];
+  const blur = divisor > 1;
+  const row = Math.floor(patch / 3), col = patch % 3;
+  fillMatrix($('input-grid'), pixels, (cell, value, i) => {
+    const y = Math.floor(i / 5), x = i % 5;
+    if (value > 0) cell.classList.add('high');
+    if (y >= row && y < row + 3 && x >= col && x < col + 3) cell.classList.add('window');
+  });
+  fillMatrix($('filter-grid'), weights, cell => {
+    if (blur) cell.textContent = '⅑';
+  });
+  const sum = numbers => numbers.reduce((a, b) => a + b, 0);
+  const sums = Array.from({length: 9}, (_, i) => sum(calculatePatch(i, weights)));
+  const values = sums.map(value => Number((value / divisor).toFixed(2)));
+  $('output-grid-title').textContent = blur ? 'Blurred output' : 'Feature map';
+  fillMatrix($('output-grid'), values, (cell, value, i) => {
+    if (i === patch) cell.classList.add('active');
+    if (blur) {
+      cell.classList.add('blur-value');
+      if (i !== patch) {
+        cell.style.backgroundColor = `hsl(215 12% ${18 + value * 14}%)`;
+        cell.style.color = value >= 2.67 ? '#171c22' : '#f4f4e9';
+      }
+    }
+  });
+  const products = calculatePatch(patch, weights);
+  const terms = products.flatMap((product, i) => {
+    if (product === 0) return [];
+    const weight = weights[i];
+    return [`${product / weight} × ${weight < 0 ? `(${weight})` : weight}`];
+  });
+  const calculation = blur
+    ? `${sums[patch]} ÷ ${divisor} ${sums[patch] % divisor === 0 ? '=' : '≈'} ${values[patch]}`
+    : `${terms.join(' + ') || '0'} = ${values[patch]}`;
+  $('formula').textContent = `Cell [${row + 1}, ${col + 1}] = ${calculation}`;
+  $('patch-prev').disabled = patch === 0;
+  $('patch-next').disabled = patch === 8;
+}
+$('patch-prev').addEventListener('click', () => { patch -= 1; renderConvolution(); });
+$('patch-next').addEventListener('click', () => { patch += 1; renderConvolution(); });
+$('kernel').addEventListener('change', renderConvolution);
+const colors = { lime:'#daff75', violet:'#c3b3ff', coral:'#ffae91', blue:'#91e1e3' };
+const detections = [
+  { name:'person', score:0.94, box:[276,176,387,322], color:colors.violet, correct:true },
+  { name:'bicycle', score:0.87, box:[253,263,414,374], color:colors.lime, correct:true },
+  { name:'car', score:0.91, box:[429,208,667,318], color:colors.blue, correct:true },
+  { name:'bicycle', score:0.43, box:[560,191,651,248], color:colors.lime, correct:true },
+  { name:'bicycle', score:0.27, box:[82,235,173,292], color:colors.coral, correct:false },
+];
+function shape(ctx, points, fill, stroke, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  if (fill) { ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+}
+function circle(ctx, x, y, radius, fill, stroke, width = 1) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+}
+function bicycle(ctx, x, y, scale = 1, hue = '#d7e36f', mask = false) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(scale,scale);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  for (const offset of [0, 100]) {
+    circle(ctx, offset,0,24,mask ? '#d8fa7090' : null,mask ? hue : '#12171d',5);
+    if (!mask) circle(ctx, offset,0,20,null,'#929d98',1.5);
+    shape(ctx,[[offset-14,0],[offset+14,0]],null,hue,1);
+    shape(ctx,[[offset,-14],[offset,14]],null,hue,1);
+  }
+  shape(ctx,[[0,0],[29,-38],[75,-36],[43,0],[0,0]],mask ? '#d8fa7090' : null,hue,4);
+  shape(ctx,[[29,-38],[43,0],[75,-36],[100,0],[83,-47],[91,-50]],null,hue,4);
+  shape(ctx,[[29,-38],[25,-46],[15,-46],[33,-46]],null,mask ? hue : '#191c20',4);
+  circle(ctx,43,0,7,null,mask ? hue : '#11161b',2);
+  ctx.restore();
+}
+function backdrop(ctx) {
+  const sky = ctx.createLinearGradient(0,0,0,245);
+  sky.addColorStop(0,'#243744'); sky.addColorStop(1,'#78928c');
+  ctx.fillStyle = sky; ctx.fillRect(0,0,720,420);
+  circle(ctx,590,77,59,'#e6c6a5');
+  shape(ctx,[[0,104],[99,78],[183,122],[230,112],[318,143],[401,92],[491,126],[583,109],[720,126],[720,280],[0,280]],'#4e6766');
+  const buildings = [ [0,111,125,155,'#354b50'], [126,146,69,117,'#77877a'], [201,125,86,137,'#506c67'], [298,157,63,101,'#637c72'], [385,118,87,135,'#43605a'], [483,153,95,101,'#667b70'], [592,113,128,143,'#3f5659'] ];
+  for (const [x,y,w,h,fill] of buildings) {
+    ctx.fillStyle = fill;ctx.fillRect(x,y,w,h);
+    ctx.fillStyle = '#b9bf98';
+    for (let col=x+13;col+12<x+w;col+=28) for (let row=y+18;row<y+h-18;row+=24) if ((col+2*row)%7>1) ctx.fillRect(col,row,11,12);
+    shape(ctx,[[x,y],[x+w,y]],null,'#273b41',3);
+  }
+  for (const [x,y] of [[37,200],[177,196],[215,210],[506,194],[700,189]]){
+    shape(ctx,[[x,y+60],[x,y+7]],null,'#334d40',5);
+    circle(ctx,x-8,y+5,16,'#3d6252');circle(ctx,x+8,y,21,'#456c55');circle(ctx,x+1,y-12,16,'#4e765a');
+  }
+  shape(ctx,[[0,265],[720,238],[720,420],[0,420]],'#2b323b');
+  shape(ctx,[[0,257],[720,231],[720,255],[0,279]],'#a1a48f');
+  shape(ctx,[[0,279],[720,255]],null,'#52605f',2);
+  shape(ctx,[[0,416],[720,354],[720,420],[0,420]],'#3a4445');
+  shape(ctx,[[0,416],[720,354]],null,'#d3c7ac',3);
+  for (let x=2;x<720;x+=124) {
+    const y=366-x*.068;
+    shape(ctx,[[x,y],[x+56,y-4]],null,'#b8b7a3',3);
+  }
+  for (let i=0;i<1400;i++) {
+    const x=(i*947)%720, y=(i*127)%420;
+    ctx.fillStyle=i%2 ? '#f5f0cf0e' : '#10142c25';
+    ctx.fillRect(x,y,i%3+1,1);
+  }
+  ctx.strokeStyle = '#24323a'; ctx.lineWidth = 6;
+  for(const x of [98,132,161]) { ctx.beginPath();ctx.roundRect(x,244,11,34,6);ctx.stroke(); }
+}
+function car(ctx) {
+  ctx.save(); ctx.lineJoin='round';
+  ctx.fillStyle='#19252b77';ctx.beginPath();ctx.ellipse(547,306,124,11,0,0,2*Math.PI);ctx.fill();
+  shape(ctx,[[432,287],[437,252],[476,245],[507,215],[593,215],[624,242],[651,249],[666,270],[663,298],[438,298]],'#829794','#283d44',3);
+  shape(ctx,[[486,245],[512,221],[588,221],[613,244]],'#364f5d','#adc1bc',2);
+  shape(ctx,[[550,223],[552,244]],null,'#aec1b4',4);
+  shape(ctx,[[441,271],[655,255],[664,277],[661,294],[439,296]],'#617f7b');
+  shape(ctx,[[439,274],[450,273]],null,'#ffb49a',4);
+  shape(ctx,[[644,258],[657,261]],null,'#f4dfae',4);
+  for(const x of [477,620]) {circle(ctx,x,296,18,'#1b232a');circle(ctx,x,296,8,'#96a3a0');circle(ctx,x,296,4,'#596969');}
+  ctx.restore();
+}
+function cyclist(ctx, mask) {
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.fillStyle='#14192076';ctx.beginPath();ctx.ellipse(334,373,91,9,0,0,2*Math.PI);ctx.fill();
+  bicycle(ctx,277,348,1.08,'#c7df76');
+  if(mask) bicycle(ctx,277,348,1.08,colors.lime,true);
+  shape(ctx,[[320,253],[343,274],[328,309],[323,348]],null,'#121b27',15);
+  shape(ctx,[[326,255],[355,279],[345,313],[359,330]],null,'#304b57',16);
+  shape(ctx,[[356,330],[368,332]],null,'#e8c49c',7);
+  shape(ctx,[[313,262],[304,247],[312,222],[336,203],[352,208],[355,224],[337,257]],'#e4b587','#a97862',2);
+  shape(ctx,[[339,212],[358,228],[370,266]],null,'#d29778',10);
+  shape(ctx,[[367,266],[374,278]],null,'#f2d2a8',7);
+  circle(ctx,352,197,14,'#bc856a');
+  shape(ctx,[[336,198],[336,189],[344,182],[354,181],[367,187],[370,195],[353,195]],'#f7e5b3','#9bab96',2);
+  shape(ctx,[[339,194],[366,192]],null,'#708580',2);
+  ctx.restore();
+}
+function drawBox(ctx, item, label) {
+  const [x1,y1,x2,y2] = item.box;
+  ctx.save();
+  ctx.strokeStyle=item.color;ctx.lineWidth=2.5;ctx.strokeRect(x1,y1,x2-x1,y2-y1);
+  ctx.font='bold 14px monospace';
+  const width=ctx.measureText(label).width+14;
+  ctx.fillStyle=item.color;ctx.fillRect(x1-1,y1-21,width,21);
+  ctx.fillStyle='#151a20';ctx.fillText(label,x1+6,y1-6);
+  ctx.restore();
+}
+function paintScene(canvas, variant, boxes = []) {
+  const ctx=canvas.getContext('2d');
+  backdrop(ctx);
+  bicycle(ctx,573,232,.55,'#bba0e6');
+  car(ctx);
+  cyclist(ctx,variant === 'segment');
+  if(variant === 'track') { ctx.setLineDash([6,5]);shape(ctx,[[146,355],[178,355],[213,352],[249,350]],null,colors.lime,2);ctx.setLineDash([]); }
+  if(variant === 'hero') {
+    drawBox(ctx,{box:[247,176,418,375],color:colors.lime},'CYCLIST');
+    drawBox(ctx,detections[2],'CAR');
+  }
+  if(variant === 'detect') drawBox(ctx,detections[1],'BICYCLE');
+  if(variant === 'track') drawBox(ctx,detections[1],'TRACK 07');
+  if(variant === 'labeled') boxes=detections.slice(0,3);
+  if(variant === 'truth') boxes=detections.filter(item => item.correct);
+  for (const item of boxes) drawBox(ctx,item,`${item.name}${variant === 'truth' ? '' : ` ${item.score.toFixed(2)}`}`);
+}
+function drawFeature(canvas, type) {
+  const ctx=canvas.getContext('2d');
+  const {width:w,height:h}=canvas;
+  ctx.fillStyle='#20262e';ctx.fillRect(0,0,w,h);
+  if(type === 'edges' || type === 'part' || type === 'object'){
+    for (let x=8;x<w;x+=12) shape(ctx,[[x,0],[x,h]],null,'#333941',1);
+    for (let y=6;y<h;y+=12) shape(ctx,[[0,y],[w,y]],null,'#333941',1);
+  }
+  if(type === 'edges') {
+    for(let i=0;i<7;i++) {
+      const x=58+i*33;
+      shape(ctx,[[x,93],[x+38,34]],null,`rgba(195,179,255,${.35+i*.09})`,4);
+    }
+  }
+  if(type === 'part'){
+    for (const r of [30,39,47]) circle(ctx,w/2,h/2,r,null,colors.violet,r===39 ? 3 : 1);
+    for(let i=0;i<8;i++) {const a=i*Math.PI/4;shape(ctx,[[w/2,h/2],[w/2+39*Math.cos(a),h/2+39*Math.sin(a)]],null,'#a391da',1);}
+  }
+  if(type === 'object'){
+    bicycle(ctx,114,97,1.12,colors.violet);
+    ctx.strokeStyle=colors.lime;ctx.lineWidth=2;ctx.strokeRect(74,29,186,96);
+  }
+  if(type === 'cnn' || type === 'vit'){
+    const squares=[];
+    for(let y=0;y<3;y++) for(let x=0;x<8;x++) squares.push([107+x*43,26+y*43]);
+    for (const [i,[x,y]] of squares.entries()){
+      const local=[2,3,4,10,11,12,18,19,20].includes(i);
+      ctx.fillStyle=(type === 'cnn' && local) ? '#534a70' : '#303945';
+      ctx.fillRect(x,y,33,33);
+    }
+    if(type === 'cnn') { ctx.strokeStyle=colors.violet;ctx.lineWidth=2;ctx.strokeRect(187,21,128,128); }
+    if(type === 'vit') {
+      const [x,y]=squares[11];
+      for(const i of [0,5,7,8,16,19,22,23]) {
+        const [u,v]=squares[i];shape(ctx,[[x+16,y+16],[u+16,v+16]],null,'#bed969',1.6);circle(ctx,u+16,v+16,4,colors.lime);
+      }
+      circle(ctx,x+16,y+16,8,colors.lime);
+    }
+  }
+}
+document.querySelectorAll('canvas[data-scene]:not(#demo-frame)').forEach(canvas => paintScene(canvas, canvas.dataset.scene));
+document.querySelectorAll('canvas[data-feature]').forEach(canvas => drawFeature(canvas, canvas.dataset.feature));
+function renderThreshold() {
+  const limit=Number($('threshold').value)/100;
+  const kept=detections.filter(item => item.score >= limit);
+  const correct=kept.filter(item => item.correct).length;
+  $('threshold-value').textContent=limit.toFixed(2);
+  $('tp').textContent=correct;$('fn').textContent=4-correct;$('fp').textContent=kept.length-correct;
+  paintScene($('demo-frame'),'demo',kept);
+  const description=kept.map(item => `${item.name}, ${item.score.toFixed(2)}`).join('; ');
+  $('demo-frame').setAttribute('aria-label',`Street illustration. Visible detections: ${description || 'none'}.`);
+}
+$('threshold').addEventListener('input',renderThreshold);
+document.querySelectorAll('[data-threshold]').forEach(button => button.addEventListener('click',() => {
+  $('threshold').value=button.dataset.threshold;
+  renderThreshold();
+}));
+renderConvolution();
+renderThreshold();
+fitDeck();
+showSlide(slideFromHash(), false);
+</script>
+</body>
+</html>
